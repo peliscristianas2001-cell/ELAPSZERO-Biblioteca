@@ -1,0 +1,34 @@
+name: Compilar ELAPSZERO Biblioteca (Windows .EXE)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    name: Generar .EXE blindado (Electron + Fuses)
+    runs-on: windows-latest
+
+    steps:
+      - name: 1. Descargar proyecto desde GitHub
+        uses: actions/checkout@v4
+
+      - name: 2. Configurar Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: 3. Instalar dependencias
+        run: npm install
+
+      - name: 4. Compactar código shell
+        run: node scripts/minify_shell.js
+
+      - name: 5. Compilar instalador .exe y portable con Electron Fuses
+        run: npm run pc:build
+
+      - name: 6. Publicar ejecutables de Windows
+        uses: actions/upload-artifact@v4
+        with:
+          name: ELAPSZERO_Biblioteca_PC_Windows
+          path: dist_pc/*.exe
+          retention-days: 30

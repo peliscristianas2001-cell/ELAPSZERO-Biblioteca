@@ -1,0 +1,54 @@
+{
+  "name": "elapszero-biblioteca",
+  "version": "1.0.0",
+  "description": "ELAPSZERO Biblioteca — Catálogo y lector oficial de libros interactivos (PC, Android y Web)",
+  "main": "electron/main.js",
+  "author": "ELAPSZERO",
+  "scripts": {
+    "pc:dev": "electron .",
+    "pc:build": "electron-builder --win --publish never",
+    "android:init": "npx cap add android && npx cap sync android",
+    "android:sync": "npx cap sync android",
+    "android:open": "npx cap open android",
+    "android:assets": "npx capacitor-assets generate --android --iconBackgroundColor '#0d1016' --iconBackgroundColorDark '#090b0f' --splashBackgroundColor '#0d1016' --splashBackgroundColorDark '#090b0f'",
+    "book:package": "node scripts/package_book_release.js"
+  },
+  "dependencies": {
+    "@capacitor/app": "^6.0.0",
+    "@capacitor/core": "^6.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/cli": "^6.0.0",
+    "@capacitor/assets": "^3.0.5",
+    "@electron/fuses": "^1.8.0",
+    "electron": "^32.0.0",
+    "electron-builder": "^25.1.8",
+    "terser": "^5.36.0"
+  },
+  "build": {
+    "appId": "com.elapszero.biblioteca",
+    "productName": "ELAPSZERO Biblioteca",
+    "directories": {
+      "output": "dist_pc"
+    },
+    "files": [
+      "electron/**/*",
+      "www/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "electron/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "asar": true,
+    "afterPack": "electron/afterPack.js"
+  }
+}
