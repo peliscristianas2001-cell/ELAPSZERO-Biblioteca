@@ -1,0 +1,7 @@
+node_modules/
+dist_pc/
+android/
+salida_apk/
+*.jks
+*.keystore
+.env

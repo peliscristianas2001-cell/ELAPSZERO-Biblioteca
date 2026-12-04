@@ -1,0 +1,788 @@
+<!doctype html>
+<html lang="es" data-lib-theme="dark" data-lib-scale="normal" data-lib-anim="on">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0d1016">
+  <title>ELAPSZERO Biblioteca</title>
+  <script>if (location.protocol.startsWith("http")) { const l = document.createElement("link"); l.rel = "manifest"; l.href = "manifest.json"; document.head.appendChild(l); }</script>
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+  <link rel="stylesheet" href="css/biblioteca.css?v=1.9">
+  <link rel="stylesheet" href="css/lector_manuscrito.css?v=1.9">
+</head>
+<body>
+
+  <!-- ==================== APP MODERNA: ELAPSZERO BIBLIOTECA ==================== -->
+  <div id="appBiblioteca" class="lib-app">
+    <aside class="lib-sidebar">
+      <div class="lib-brand">
+        <img src="icons/icon.svg" alt="ELAPSZERO" class="lib-brand-logo">
+        <div class="lib-brand-text">
+          <h1>ELAPSZERO</h1>
+          <span>Biblioteca v1.0</span>
+        </div>
+      </div>
+
+      <nav class="lib-nav" aria-label="Navegación principal">
+        <div class="lib-nav-label">Catálogo</div>
+        <button type="button" class="lib-nav-btn active" data-nav="explorar">
+          <span class="nav-icon">◈</span>
+          <span>Explorar</span>
+          <span id="pillExploreCount" class="nav-pill">0</span>
+        </button>
+        <button type="button" class="lib-nav-btn" data-nav="mi-biblioteca">
+          <span class="nav-icon">▤</span>
+          <span>Mi Biblioteca</span>
+          <span id="pillMyCount" class="nav-pill">0</span>
+        </button>
+
+        <div class="lib-nav-label">Sistema</div>
+        <button type="button" class="lib-nav-btn" data-nav="nube">
+          <span class="nav-icon">☁</span>
+          <span>Nube y Almacenamiento</span>
+        </button>
+        <button type="button" class="lib-nav-btn" data-nav="ajustes">
+          <span class="nav-icon">⚙</span>
+          <span>Apariencia y Ajustes</span>
+        </button>
+        <button type="button" id="navAdminBtn" class="lib-nav-btn hidden" data-nav="admin">
+          <span class="nav-icon">✦</span>
+          <span>Panel Admin</span>
+        </button>
+      </nav>
+
+      <div class="lib-account-card">
+        <div class="lib-account-top">
+          <div id="sideAvatar" class="lib-avatar">?</div>
+          <div class="lib-account-meta">
+            <div id="sideAccName" class="lib-account-name">Sin iniciar sesión</div>
+            <div id="sideAccSub" class="lib-account-sub"><span class="status-dot warn"></span> Conecta itch.io</div>
+          </div>
+        </div>
+        <button type="button" id="btnSideAccount" class="lbtn sm soft" style="width:100%;">Iniciar sesión</button>
+      </div>
+    </aside>
+
+    <main class="lib-main">
+      <header class="lib-topbar">
+        <div class="lib-search-wrap">
+          <span class="lib-search-icon">⌕</span>
+          <input id="libSearchInput" type="search" class="lib-search-input" placeholder="Buscar títulos, géneros o autores…">
+        </div>
+        <div class="lib-topbar-actions">
+          <button type="button" id="btnQuickTheme" class="lbtn icon-only" title="Alternar tema claro / oscuro">◐</button>
+          <button type="button" id="btnTopAccount" class="lbtn sm">Iniciar sesión</button>
+        </div>
+      </header>
+
+      <div class="lib-content">
+        <div id="updateBanner" class="update-banner hidden">
+          <div>
+            <strong>Actualización opcional disponible</strong>
+            <div id="updateBannerText" style="font-size:13px;color:var(--lib-text-2);"></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <button type="button" id="btnDismissUpdateBanner" class="lbtn sm">Más tarde</button>
+            <button type="button" id="btnInstallUpdateNow" class="lbtn primary sm">Actualizar ahora</button>
+          </div>
+        </div>
+
+        <!-- VISTA 1: EXPLORAR -->
+        <section id="view-explorar">
+          <div id="libHero" class="lib-hero">
+            <div id="heroCoverWrap"></div>
+            <div class="lib-hero-body">
+              <div id="heroEyebrow" class="lib-eyebrow">Destacado</div>
+              <h2 id="heroTitle" class="lib-hero-title">ELAPSZERO</h2>
+              <p id="heroSub" class="lib-hero-sub"></p>
+              <div id="heroActions" class="lib-hero-actions"></div>
+            </div>
+          </div>
+
+          <!-- VITRINA TOP 3 MÁS LEÍDOS (Oculta por defecto; activable desde Panel Admin) -->
+          <div id="mostReadShowcase" class="most-read-showcase hidden">
+            <div class="most-read-head">
+              <h3>🔥 Más leídos</h3>
+              <span>Los libros con más lecturas activas en ELAPSZERO Biblioteca</span>
+            </div>
+            <div id="mostReadGrid" class="books-grid"></div>
+          </div>
+
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">Catálogo de Libros Interactivos</h2>
+              <p class="section-sub">Solicita una demo gratuita o verifica tus compras de itch.io para lectura 100% sin conexión.</p>
+            </div>
+            <div class="filter-chips">
+              <button type="button" id="btnOpenCategories" class="lbtn sm soft">☰ Categorías</button>
+              <button type="button" id="btnOpenAuthors" class="lbtn sm soft">✎ Autores</button>
+              <button type="button" class="fchip active" data-filter="todos">Todos</button>
+              <button type="button" class="fchip" data-filter="propiedad">En propiedad</button>
+              <button type="button" class="fchip" data-filter="descargados">Descargados</button>
+              <button type="button" class="fchip" data-filter="demos">Con Demo</button>
+            </div>
+          </div>
+
+          <!-- BARRA DE FILTRO ACTIVO (Categoría o Autor seleccionado) -->
+          <div id="activeTaxonomyBar" class="active-taxonomy-bar hidden">
+            <div id="activeTaxonomyText" class="active-taxonomy-text"></div>
+            <button type="button" id="btnClearTaxonomyFilter" class="lbtn sm">✕ Ver catálogo completo</button>
+          </div>
+
+          <!-- BARRA DE ORDENAMIENTO PÚBLICO (Oculta por defecto; activable desde Panel Admin) -->
+          <div id="catalogSortBar" class="sort-chips-bar hidden">
+            <span class="sort-chips-label">Ordenar por:</span>
+            <button type="button" class="schip active" data-sort="destacados">Destacados</button>
+            <button type="button" class="schip" data-sort="recientes">Más recientes</button>
+            <button type="button" class="schip" data-sort="leidos">Más leídos</button>
+            <button type="button" class="schip" data-sort="populares">Más populares</button>
+            <button type="button" class="schip" data-sort="comprados">Más comprados</button>
+          </div>
+
+          <!-- CATÁLOGO AGRUPADO POR CATEGORÍAS (Top 5 más vistos + Ver más) -->
+          <div id="exploreCategoriesWrap" class="categories-showcase-wrap"></div>
+
+          <!-- GRILLA FILTRADA / BÚSQUEDA -->
+          <div id="exploreBooksGrid" class="books-grid hidden"></div>
+        </section>
+
+        <!-- VISTA 2: MI BIBLIOTECA -->
+        <section id="view-mi-biblioteca" class="hidden">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">Mi Biblioteca</h2>
+              <p class="section-sub">Tus libros adquiridos y demos instaladas actualmente en este dispositivo.</p>
+            </div>
+          </div>
+          <div id="myBooksGrid" class="books-grid"></div>
+        </section>
+
+        <!-- VISTA 3: NUBE Y ALMACENAMIENTO -->
+        <section id="view-nube" class="hidden">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">Nube y Almacenamiento</h2>
+              <p class="section-sub">Sincroniza tus Cuadernos de Viaje en Google Drive (<code>Save Libros Interactivos</code>) y administra el espacio ocupado.</p>
+            </div>
+          </div>
+
+          <div class="panel-grid">
+            <div class="lcard">
+              <div class="lcard-head">
+                <div>
+                  <h3>Google Drive Personal</h3>
+                  <p>Un archivo <code>.json</code> por libro, compatible con tus ediciones individuales.</p>
+                </div>
+              </div>
+              <div class="kv-list">
+                <div class="kv-item"><small>Estado</small><strong id="driveConnState">Desconectado</strong></div>
+                <div class="kv-item"><small>Cuenta</small><strong id="driveConnEmail">—</strong></div>
+                <div class="kv-item"><small>Última sincronización</small><strong id="driveConnLast">Nunca</strong></div>
+              </div>
+              <div class="toggle-row">
+                <div>
+                  <strong>Sincronización automática</strong>
+                  <small>Respalda automáticamente mientras lees en cualquier libro.</small>
+                </div>
+                <input type="checkbox" id="chkCloudAutoSync" class="lswitch" checked>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" id="btnConnectDrive" class="lbtn primary">Conectar Google Drive</button>
+                <button type="button" id="btnSyncAllDrive" class="lbtn soft" disabled>Sincronizar todo ahora</button>
+                <button type="button" id="btnDisconnectDrive" class="lbtn danger hidden">Desconectar</button>
+              </div>
+              <div class="lfield">
+                <label for="inputDriveManualCode">Código manual de respaldo (si no volvió automático)</label>
+                <div style="display:flex;gap:8px;">
+                  <input id="inputDriveManualCode" type="text" class="linput" placeholder="Pega el código de Google Drive…">
+                  <button type="button" id="btnApplyDriveManual" class="lbtn sm">Vincular</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="lcard">
+              <div class="lcard-head">
+                <div>
+                  <h3>Almacenamiento Local</h3>
+                  <p>Espacio ocupado por libros y demos: <strong id="localStorageTotal">0 B</strong></p>
+                </div>
+              </div>
+              <div class="nube-search-wrap">
+                <input id="storageSearchInput" type="search" class="linput" placeholder="Buscar libro descargado por título…">
+              </div>
+              <div id="localStorageList" style="display:flex;flex-direction:column;gap:8px;"></div>
+            </div>
+          </div>
+
+          <div class="lcard" style="margin-top:18px;">
+            <div class="lcard-head">
+              <div>
+                <h3>Guardados por Libro y Respaldo Portátil</h3>
+                <p>Busca cualquier libro para subir o descargar sus partidas en Google Drive o exportar/importar <code>.json</code>.</p>
+              </div>
+              <label class="lbtn sm soft" style="cursor:pointer;">
+                Importar .json
+                <input type="file" id="inputImportJsonSave" accept=".json,application/json" style="display:none;">
+              </label>
+            </div>
+            <div class="nube-search-wrap">
+              <input id="cloudSaveSearchInput" type="search" class="linput" placeholder="Buscar libro por título para subir, descargar o exportar…">
+            </div>
+            <div id="cloudBooksSaveList" style="display:flex;flex-direction:column;gap:8px;"></div>
+          </div>
+        </section>
+
+        <!-- VISTA 4: APARIENCIA Y AJUSTES DE LA BIBLIOTECA -->
+        <section id="view-ajustes" class="hidden">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">Apariencia y Ajustes de la Biblioteca</h2>
+              <p class="section-sub">Personaliza la app de Biblioteca (24 tonos, 16 paletas y 20 fuentes). Cada libro conserva aparte su diseño clásico de manuscrito.</p>
+            </div>
+            <button type="button" id="btnResetLibAppearance" class="lbtn sm">Restaurar predeterminados</button>
+          </div>
+
+          <div class="panel-grid">
+            <div class="lcard full-span">
+              <div class="lcard-head">
+                <div>
+                  <h3>Modo y 12 Tonos de Superficie</h3>
+                  <p>Cambia entre Oscuro y Claro para ver los 12 tonos dedicados de cada modo.</p>
+                </div>
+                <div class="seg-control">
+                  <button type="button" class="seg-btn" data-set-theme="dark">Oscuro (12)</button>
+                  <button type="button" class="seg-btn" data-set-theme="light">Claro (12)</button>
+                </div>
+              </div>
+              <div id="libToneSwatchGrid" class="swatch-grid"></div>
+            </div>
+
+            <div class="lcard full-span">
+              <div class="lcard-head">
+                <div>
+                  <h3>16 Paletas de Color (Acento)</h3>
+                  <p>Calibradas automáticamente para mantener contraste en claro y oscuro.</p>
+                </div>
+              </div>
+              <div id="paletteSwatchGrid" class="swatch-grid"></div>
+            </div>
+
+            <div class="lcard">
+              <div class="lcard-head">
+                <div>
+                  <h3>Tipografía e Interfaz (20 Fuentes)</h3>
+                  <p>Elige la tipografía y densidad visual de la Biblioteca.</p>
+                </div>
+              </div>
+              <div class="lfield">
+                <label for="selLibFont">Tipografía de la Biblioteca</label>
+                <select id="selLibFont" class="lselect"></select>
+              </div>
+              <div class="font-preview-box">
+                <strong>ELAPSZERO Biblioteca — Vista previa</strong>
+                <p>Así se verán los títulos, botones y descripciones de tu catálogo interactivo.</p>
+              </div>
+              <div class="lfield">
+                <label>Escala de interfaz</label>
+                <div class="seg-control">
+                  <button type="button" class="seg-btn" data-set-scale="compact">Compacta</button>
+                  <button type="button" class="seg-btn" data-set-scale="normal">Estándar</button>
+                  <button type="button" class="seg-btn" data-set-scale="comfortable">Amplia</button>
+                </div>
+              </div>
+              <div class="toggle-row">
+                <div>
+                  <strong>Animaciones suaves</strong>
+                  <small>Transiciones de tarjetas, modales y navegación.</small>
+                </div>
+                <input type="checkbox" id="chkLibAnim" class="lswitch" checked>
+              </div>
+            </div>
+
+            <div class="lcard">
+              <div class="lcard-head">
+                <div>
+                  <h3>Audio del Motor (MP3) y Sistema</h3>
+                  <p>Volúmenes globales de 4 canales y actualizaciones internas.</p>
+                </div>
+              </div>
+              <div class="lrange-row">
+                <label for="rngAudioMaster">Maestro</label>
+                <input id="rngAudioMaster" type="range" min="0" max="100" value="85">
+                <span id="valAudioMaster">85%</span>
+              </div>
+              <div class="lrange-row">
+                <label for="rngAudioMusic">Música</label>
+                <input id="rngAudioMusic" type="range" min="0" max="100" value="65">
+                <span id="valAudioMusic">65%</span>
+              </div>
+              <div class="lrange-row">
+                <label for="rngAudioAmb">Ambiente</label>
+                <input id="rngAudioAmb" type="range" min="0" max="100" value="70">
+                <span id="valAudioAmb">70%</span>
+              </div>
+              <div class="lrange-row">
+                <label for="rngAudioSfx">Efectos</label>
+                <input id="rngAudioSfx" type="range" min="0" max="100" value="85">
+                <span id="valAudioSfx">85%</span>
+              </div>
+              <div class="kv-list" style="margin-top:6px;">
+                <div class="kv-item"><small>Versión instalada</small><strong id="appVersionLabel">v1.0.0</strong></div>
+                <div class="kv-item"><small>Seguridad</small><strong>AES-256-GCM + ECDSA</strong></div>
+              </div>
+              <button type="button" id="btnCheckUpdates" class="lbtn soft">Comprobar actualizaciones</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- VISTA 5: PANEL ADMINISTRADOR -->
+        <section id="view-admin" class="hidden">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">Panel de Administrador de Catálogo</h2>
+              <p id="adminServerStatus" class="section-sub">Gestiona títulos, portadas, sinopsis y repositorios privados de GitHub Releases.</p>
+            </div>
+            <button type="button" id="btnAdminNewBook" class="lbtn soft">+ Nuevo libro</button>
+          </div>
+
+          <div class="lcard" style="margin-bottom:18px;">
+            <div class="lcard-head">
+              <div>
+                <h3>Visibilidad de Rankings y Ordenamiento Público</h3>
+                <p>Mientras tengas pocos libros puedes mantenerlo oculto. Las estadísticas reales de lecturas, demos y compras se siguen registrando en silencio (sin contar tus lecturas de administrador).</p>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:12px;">
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;">
+                <input type="checkbox" id="chkAdminRankingsEnabled">
+                <span>Mostrar vitrina «🔥 Más leídos» y filtros por Más reciente, Más leído, Más popular y Más comprado</span>
+              </label>
+              <button type="button" id="btnSaveAdminCatalogSettings" class="lbtn primary sm">Guardar visibilidad</button>
+            </div>
+          </div>
+
+          <div class="panel-grid">
+            <div class="lcard">
+              <div class="lcard-head">
+                <div>
+                  <h3>Editor de Libro</h3>
+                  <p><code>GITHUB_PAT_BOOKS</code> y <code>CONTENT_KEYS_JSON</code> se guardan solo en Render.</p>
+                </div>
+              </div>
+              <form id="adminBookForm" style="display:flex;flex-direction:column;gap:12px;">
+                <div class="form-grid-2">
+                  <div class="lfield"><label for="admBookId">ID único (bookId)</label><input id="admBookId" class="linput" placeholder="la-ultima-entrega" required></div>
+                  <div class="lfield"><label for="admTitulo">Título</label><input id="admTitulo" class="linput" placeholder="La Última Entrega" required></div>
+                </div>
+                <div class="form-grid-2">
+                  <div class="lfield"><label for="admSubtitulo">Subtítulo</label><input id="admSubtitulo" class="linput" placeholder="Crónica de la Línea 0"></div>
+                  <div class="lfield"><label for="admAutor">Autor</label><input id="admAutor" class="linput" value="ELAPSZERO"></div>
+                </div>
+                <div class="form-grid-2">
+                  <div class="lfield"><label for="admGenero">Género</label><input id="admGenero" class="linput" placeholder="Terror Cósmico · Misterio"></div>
+                  <div class="lfield"><label for="admPrecio">Precio USD</label><input id="admPrecio" class="linput" value="2.99"></div>
+                </div>
+                <div class="form-grid-2">
+                  <div class="lfield"><label for="admItchGameId">itch.io Game ID</label><input id="admItchGameId" class="linput" placeholder="ID numérico en itch.io"></div>
+                  <div class="lfield"><label for="admItchUrl">URL en itch.io</label><input id="admItchUrl" class="linput" placeholder="https://elapszero.itch.io/..."></div>
+                </div>
+                <div class="form-grid-2">
+                  <div class="lfield"><label for="admPortadaUrl">URL de portada (opcional)</label><input id="admPortadaUrl" class="linput" placeholder="https://.../portada.jpg"></div>
+                  <div class="lfield">
+                    <label for="admPortadaTema">Tema de portada por defecto</label>
+                    <select id="admPortadaTema" class="lselect">
+                      <option value="obsidian-amber">Obsidiana y Ámbar</option>
+                      <option value="ocean-brass">Océano y Latón</option>
+                      <option value="crimson-noir">Carmesí Nocturno</option>
+                      <option value="forest-emerald">Bosque Esmeralda</option>
+                      <option value="violet-arcane">Violeta Arcano</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-grid-2">
+                  <div class="lfield"><label for="admGithubRepo">Repositorio privado (usuario/repo)</label><input id="admGithubRepo" class="linput" placeholder="usuario/repo-libro"></div>
+                  <div class="lfield"><label for="admReleaseTag">Tag del Release</label><input id="admReleaseTag" class="linput" value="latest"></div>
+                </div>
+                <div class="form-grid-2">
+                  <div class="lfield"><label for="admDemoAsset">Asset Demo</label><input id="admDemoAsset" class="linput" value="demo.zip"></div>
+                  <div class="lfield"><label for="admFullAsset">Asset Libro Completo</label><input id="admFullAsset" class="linput" value="libro_completo.zip"></div>
+                </div>
+                <div class="form-grid-2">
+                  <div class="lfield"><label for="admAudioAsset">Asset Paquete Audio (.mp3)</label><input id="admAudioAsset" class="linput" value="audio.zip"></div>
+                  <div class="lfield"><label for="admDriveSaveName">Archivo en Google Drive</label><input id="admDriveSaveName" class="linput" placeholder="La Última Entrega"></div>
+                </div>
+                <div class="lfield"><label for="admVersion">Versión visible</label><input id="admVersion" class="linput" value="1.0"></div>
+                <div class="lfield">
+                  <label for="admTags">Etiquetas (de itch.io o separadas por coma)</label>
+                  <div style="display:flex;gap:8px;align-items:center;">
+                    <input id="admTags" class="linput" style="flex:1;" placeholder="Terror, Misterio, Decisiones, Novela interactiva">
+                    <button type="button" id="btnAdminFetchItchTags" class="lbtn soft sm" title="Leer automáticamente las etiquetas de la URL de itch.io">Importar de itch.io</button>
+                  </div>
+                </div>
+                <div class="lfield"><label for="admDescCorta">Descripción breve</label><input id="admDescCorta" class="linput" placeholder="Frase corta para la tarjeta"></div>
+                <div class="lfield"><label for="admSinopsis">Sinopsis completa</label><textarea id="admSinopsis" class="ltextarea" placeholder="Sinopsis detallada del libro…"></textarea></div>
+                <div style="display:flex;gap:16px;flex-wrap:wrap;">
+                  <label><input type="checkbox" id="admTieneDemo" checked> Tiene demo</label>
+                  <label><input type="checkbox" id="admDestacado"> Destacado</label>
+                  <label><input type="checkbox" id="admActivo" checked> Visible en catálogo</label>
+                </div>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                  <button type="submit" class="lbtn primary" style="flex:1;">Guardar libro en catálogo</button>
+                  <button type="button" id="btnAdminPreviewBook" class="lbtn soft">👁 Previsualizar libro</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="lcard">
+              <div class="lcard-head">
+                <div>
+                  <h3>Libros Registrados</h3>
+                  <p>Edita portadas, sinopsis o repositorios privados en cualquier momento.</p>
+                </div>
+              </div>
+              <div id="adminBooksList" style="display:flex;flex-direction:column;gap:10px;"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Navegación inferior móvil (Android) -->
+    <nav class="lib-mobile-nav" aria-label="Navegación móvil">
+      <button type="button" class="lib-mobile-btn active" data-nav="explorar"><span class="m-ico">◈</span>Explorar</button>
+      <button type="button" class="lib-mobile-btn" data-nav="mi-biblioteca"><span class="m-ico">▤</span>Biblioteca</button>
+      <button type="button" class="lib-mobile-btn" data-nav="nube"><span class="m-ico">☁</span>Nube</button>
+      <button type="button" class="lib-mobile-btn" data-nav="ajustes"><span class="m-ico">⚙</span>Ajustes</button>
+      <button type="button" id="mobileAdminBtn" class="lib-mobile-btn hidden" data-nav="admin"><span class="m-ico">✦</span>Admin</button>
+    </nav>
+  </div>
+
+  <!-- ==================== MODAL: FICHA DEL LIBRO ==================== -->
+  <div id="bookDetailModal" class="lmodal-backdrop hidden">
+    <div class="lmodal">
+      <div class="lmodal-head">
+        <h2 id="detailModalTitle">Libro</h2>
+        <button type="button" id="btnCloseBookDetail" class="lbtn ghost sm">✕ Cerrar</button>
+      </div>
+      <div class="book-detail-layout">
+        <div id="detailCoverWrap"></div>
+        <div>
+          <p id="detailSubtitle" style="margin:0 0 10px;color:var(--lib-text-muted);font-size:13.5px;"></p>
+          <div id="detailTags" class="detail-tags hidden"></div>
+          <p id="detailSynopsis" style="margin:0 0 14px;line-height:1.65;"></p>
+          <div id="detailStatusBox" class="notice-box"></div>
+          <div id="detailAudioBanner" class="notice-box hidden" style="margin-top:10px;"></div>
+          <div id="detailProgressWrap" class="hidden" style="margin-top:12px;">
+            <div class="lprogress-track"><div id="detailProgressFill" class="lprogress-fill" style="width:0%"></div></div>
+            <div id="detailProgressText" style="font-size:12.5px;color:var(--lib-text-muted);margin-top:5px;"></div>
+          </div>
+          <div id="detailActions" class="detail-actions"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CUENTA ITCH.IO ==================== -->
+  <div id="accountModal" class="lmodal-backdrop hidden">
+    <div class="lmodal narrow">
+      <div class="lmodal-head">
+        <h2>Cuenta ELAPSZERO</h2>
+        <button type="button" id="btnCloseAccountModal" class="lbtn ghost sm">✕ Cerrar</button>
+      </div>
+      <div id="accountStatusMsg" class="notice-box hidden" style="margin-bottom:14px;"></div>
+
+      <div id="accountLoginPane" style="display:flex;flex-direction:column;gap:14px;">
+        <p style="margin:0;color:var(--lib-text-2);font-size:14px;">
+          Conecta tu cuenta de <strong>itch.io</strong> una sola vez para descargar demos, verificar tus compras permanentes y leer 100% sin conexión.
+        </p>
+        <button type="button" id="btnLoginItchOAuth" class="lbtn primary">Conectar con itch.io</button>
+        <div class="lfield">
+          <label for="inputManualItchToken">Código de autorización manual (respaldo)</label>
+          <div style="display:flex;gap:8px;">
+            <input id="inputManualItchToken" type="text" class="linput" placeholder="Pega el código de itch.io…">
+            <button type="button" id="btnLoginItchManual" class="lbtn sm">Validar</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="accountInfoPane" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+        <div class="kv-list">
+          <div class="kv-item"><small>Usuario itch.io</small><strong id="accUserDisplay">—</strong></div>
+          <div class="kv-item"><small>ID de cuenta</small><strong id="accUserId">—</strong></div>
+          <div class="kv-item"><small>Rol</small><strong id="accRole">—</strong></div>
+          <div class="kv-item"><small>Libros adquiridos</small><strong id="accOwnedCount">0</strong></div>
+          <div class="kv-item"><small>Dispositivo</small><strong id="accDevice">—</strong></div>
+          <div class="kv-item"><small>Sesiones simultáneas</small><strong id="accDeviceLimit">Hasta 2 dispositivos</strong></div>
+          <div class="kv-item"><small>Última sincronización</small><strong id="accLastSync">—</strong></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="btnSyncAccountNow" class="lbtn soft">Sincronizar compras</button>
+          <button type="button" id="btnLogoutAccount" class="lbtn danger">Cerrar sesión</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== LECTOR DE LIBROS (DISEÑO MANUSCRITO CLÁSICO — 100% APARTE) ==================== -->
+  <div id="lectorOverlay" class="hidden">
+    <div class="reader-shell">
+      <div class="reader-topbar">
+        <div class="reader-brand-group">
+          <button type="button" id="btnLectorVolverBib" class="rbtn">← Biblioteca</button>
+          <span id="lectorBrandTitle" class="reader-brand">Libro</span>
+          <span id="lectorModeBadge" class="reader-pill">DEMO</span>
+          <span id="lectorSlotBadge" class="reader-pill">Cuaderno 1</span>
+        </div>
+        <div class="reader-actions">
+          <button type="button" id="btnLectorToggleSidebar" class="rbtn">Panel</button>
+          <button type="button" id="btnLectorPortada" class="rbtn">Portada</button>
+          <button type="button" id="btnLectorCuadernos" class="rbtn">Cuadernos</button>
+          <button type="button" id="btnLectorAjustes" class="rbtn">Configuración</button>
+        </div>
+      </div>
+
+      <!-- Pantalla de Portada clásica propia del Libro -->
+      <section id="lectorCoverScreen" class="reader-cover-screen">
+        <div id="lectorCoverKicker" class="reader-kicker">ELAPSZERO</div>
+        <h2 id="lectorCoverTitle" class="reader-cover-title">Título del Libro</h2>
+        <p id="lectorCoverSub" class="reader-cover-sub"></p>
+        <div class="reader-menu-buttons">
+          <button type="button" id="btnLectorContinuar" class="rbtn primary">Comenzar lectura</button>
+          <button type="button" id="btnLectorCoverCuadernos" class="rbtn">Cuadernos de Viaje (4 ranuras)</button>
+          <button type="button" id="btnLectorCoverAjustes" class="rbtn">Configuración</button>
+          <button type="button" id="btnLectorCoverVolver" class="rbtn">← Volver a la Biblioteca</button>
+        </div>
+      </section>
+
+      <!-- Espacio de Lectura Manuscrito -->
+      <section id="lectorWorkspace" class="reader-workspace hidden">
+        <aside class="reader-sidebar">
+          <div class="reader-side-card">
+            <h4>Ubicación</h4>
+            <div id="lectorSideUbicacion" style="font-size:calc(var(--r-size-body) - 3px);">—</div>
+          </div>
+          <div class="reader-side-card">
+            <h4>Inventario</h4>
+            <ul id="lectorSideInventario"></ul>
+          </div>
+          <div class="reader-side-card">
+            <h4>Pistas y Notas</h4>
+            <ul id="lectorSidePistas"></ul>
+          </div>
+          <div class="reader-side-card">
+            <h4>Recorrido</h4>
+            <ul id="lectorSideHistorial"></ul>
+          </div>
+        </aside>
+
+        <article class="reader-page">
+          <div id="lectorReadingStage" class="reader-reading">
+            <div class="reader-chapter-head">
+              <div id="lectorChapKicker" class="reader-chapter-kicker"></div>
+              <h3 id="lectorChapTitle" class="reader-chapter-title"></h3>
+            </div>
+            <div id="lectorStoryBody" class="reader-story-body"></div>
+            <div id="lectorChoices" class="reader-choices"></div>
+          </div>
+        </article>
+      </section>
+    </div>
+
+    <!-- Modal propio del libro: 4 Cuadernos de Viaje -->
+    <div id="lectorNotebooksModal" class="reader-modal-backdrop hidden">
+      <div class="reader-modal">
+        <div class="reader-modal-head">
+          <h3>Cuadernos de Viaje</h3>
+          <button type="button" id="btnCerrarLectorNotebooks" class="rbtn">Cerrar</button>
+        </div>
+        <p style="margin:0 0 12px;font-size:15px;">Cada libro mantiene hasta 4 cuadernos independientes sincronizados con tu Google Drive.</p>
+        <div id="lectorNotebooksGrid" class="notebook-grid"></div>
+      </div>
+    </div>
+
+    <!-- Modal propio del libro: Apariencia Completa (24 tonos, 24 acentos, 20 fuentes, 6 animaciones) -->
+    <div id="lectorSettingsModal" class="reader-modal-backdrop hidden">
+      <div class="reader-modal">
+        <div class="reader-modal-head">
+          <h3>Configuración</h3>
+          <button type="button" id="btnCerrarLectorSettings" class="rbtn">Cerrar</button>
+        </div>
+        <p style="margin:0 0 14px;font-size:13.5px;opacity:0.85;">Personaliza temas, tipografías, animaciones de texto, audio y respaldos en Google Drive para tu lectura.</p>
+
+        <div class="r-tabs">
+          <button type="button" class="r-tab-btn active" data-rtab="tema">Tema y colores</button>
+          <button type="button" class="r-tab-btn" data-rtab="tipografia">Tipografía y tamaños</button>
+          <button type="button" class="r-tab-btn" data-rtab="animaciones">10 Animaciones</button>
+          <button type="button" class="r-tab-btn" data-rtab="audio">Audio (.mp3)</button>
+          <button type="button" class="r-tab-btn" data-rtab="nube">Nube y respaldos</button>
+        </div>
+
+        <!-- Tab 1: Tema / Tonos / Acentos -->
+        <div id="rTabPane-tema">
+          <div style="display:flex;gap:8px;margin-bottom:12px;">
+            <button type="button" id="btnRModeClaro" class="rbtn primary">Tema Claro (12 tonos)</button>
+            <button type="button" id="btnRModeOscuro" class="rbtn">Tema Oscuro (12 tonos)</button>
+          </div>
+          <strong style="display:block;font-size:13px;margin-bottom:8px;">Tono del manuscrito y escritorio:</strong>
+          <div id="rToneGrid" class="r-tone-grid"></div>
+          <strong style="display:block;font-size:13px;margin-bottom:8px;">Color de acento:</strong>
+          <div id="rAccentGrid" class="r-accent-grid"></div>
+        </div>
+
+        <!-- Tab 2: Tipografía y Tamaños -->
+        <div id="rTabPane-tipografia" class="hidden">
+          <div class="r-form-grid">
+            <div class="r-field"><label for="rFontTitulos">Fuente de títulos</label><select id="rFontTitulos"></select></div>
+            <div class="r-field"><label for="rFontLectura">Fuente de lectura</label><select id="rFontLectura"></select></div>
+            <div class="r-field"><label for="rFontDialogo">Fuente de diálogos</label><select id="rFontDialogo"></select></div>
+            <div class="r-field"><label for="rFontUi">Fuente de menús del libro</label><select id="rFontUi"></select></div>
+          </div>
+          <div class="r-form-grid">
+            <div class="r-field"><label for="rSizeTitulos">Tamaño títulos: <strong id="rSizeTitulosVal">30px</strong></label><input id="rSizeTitulos" type="range" min="20" max="44" value="30"></div>
+            <div class="r-field"><label for="rSizeLectura">Tamaño lectura: <strong id="rSizeLecturaVal">20px</strong></label><input id="rSizeLectura" type="range" min="15" max="30" value="20"></div>
+            <div class="r-field"><label for="rSizeDialogo">Tamaño diálogos: <strong id="rSizeDialogoVal">20px</strong></label><input id="rSizeDialogo" type="range" min="15" max="30" value="20"></div>
+            <div class="r-field"><label for="rSizeOpciones">Tamaño opciones: <strong id="rSizeOpcionesVal">19px</strong></label><input id="rSizeOpciones" type="range" min="14" max="28" value="19"></div>
+            <div class="r-field"><label for="rSizeUi">Tamaño interfaz libro: <strong id="rSizeUiVal">14px</strong></label><input id="rSizeUi" type="range" min="11" max="20" value="14"></div>
+            <div class="r-field"><label for="rLineHeight">Interlineado: <strong id="rLineHeightVal">1.72</strong></label><input id="rLineHeight" type="range" min="1.35" max="2.20" step="0.05" value="1.72"></div>
+          </div>
+        </div>
+
+        <!-- Tab 3: 10 Animaciones de aparición de texto -->
+        <div id="rTabPane-animaciones" class="hidden">
+          <div class="r-field" style="margin-bottom:10px;">
+            <label for="rAnimSpeed">Velocidad de aparición (para animaciones progresivas)</label>
+            <select id="rAnimSpeed">
+              <option value="lento">Lenta (máxima atmósfera)</option>
+              <option value="normal">Normal (recomendada)</option>
+              <option value="rapido">Rápida</option>
+            </select>
+          </div>
+          <div id="rAnimGrid" class="r-tone-grid"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;">
+            <strong style="font-size:13px;">Vista previa de aparición de texto:</strong>
+            <button type="button" id="btnRReplayAnim" class="rbtn">▶ Probar animación</button>
+          </div>
+          <div id="rAnimPreviewStage" class="r-anim-preview"></div>
+        </div>
+
+        <!-- Tab 4: Paquete de Audio del Libro -->
+        <div id="rTabPane-audio" class="hidden">
+          <div id="rAudioPackStatus" style="padding:12px;border:1px solid var(--r-line);border-radius:10px;margin-bottom:12px;font-size:14px;line-height:1.55;"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="btnRDownloadAudioPack" class="rbtn primary hidden">Descargar audio del libro</button>
+            <button type="button" id="btnRDeleteAudioPack" class="rbtn hidden">Borrar audio local</button>
+          </div>
+        </div>
+
+        <!-- Tab 5: Nube (Google Drive) y Respaldo Portátil -->
+        <div id="rTabPane-nube" class="hidden">
+          <div id="rCloudStatusBox" style="padding:12px;border:1px solid var(--r-line);border-radius:10px;margin-bottom:12px;font-size:14px;line-height:1.55;"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+            <button type="button" id="btnRDriveUpload" class="rbtn primary">Subir a Drive</button>
+            <button type="button" id="btnRDriveDownload" class="rbtn">Descargar de Drive</button>
+            <button type="button" id="btnRDriveSync" class="rbtn">Sincronizar ahora</button>
+          </div>
+          <div style="padding-top:12px;border-top:1px dashed var(--r-line);">
+            <strong style="display:block;font-size:13px;margin-bottom:8px;">Respaldo portátil de este libro (.json):</strong>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" id="btnRExportJson" class="rbtn">Exportar .json</button>
+              <label class="rbtn" style="cursor:pointer;display:inline-flex;align-items:center;">
+                Importar .json
+                <input type="file" id="inputRImportJson" accept=".json,application/json" style="display:none;">
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--r-line);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+          <button type="button" id="btnRResetTheme" class="rbtn">Restaurar manuscrito original</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: EXPLORAR POR CATEGORÍAS ==================== -->
+  <div id="categoriesModal" class="lmodal-backdrop hidden">
+    <div class="lmodal">
+      <div class="lmodal-head">
+        <h2>Explorar por Categorías</h2>
+        <button type="button" id="btnCloseCategoriesModal" class="lbtn ghost sm">✕ Cerrar</button>
+      </div>
+      <div class="lfield" style="margin-bottom:14px;">
+        <input id="categorySearchInput" type="search" class="linput" placeholder="Buscar categoría o género…">
+      </div>
+      <div id="categoriesModalGrid" class="taxonomy-grid"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: EXPLORAR POR AUTORES ==================== -->
+  <div id="authorsModal" class="lmodal-backdrop hidden">
+    <div class="lmodal">
+      <div class="lmodal-head">
+        <h2>Explorar por Autores</h2>
+        <button type="button" id="btnCloseAuthorsModal" class="lbtn ghost sm">✕ Cerrar</button>
+      </div>
+      <div class="lfield" style="margin-bottom:14px;">
+        <input id="authorSearchInput" type="search" class="linput" placeholder="Buscar autor…">
+      </div>
+      <div id="authorsModalGrid" class="taxonomy-grid"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ACTUALIZACIÓN OBLIGATORIA (BLOQUEANTE) ==================== -->
+  <div id="mandatoryUpdateModal" class="lmodal-backdrop lmodal-mandatory hidden" role="dialog" aria-modal="true" aria-labelledby="mandatoryUpdateTitle">
+    <div class="lmodal narrow">
+      <div class="lmodal-head">
+        <h2 id="mandatoryUpdateTitle">Actualización obligatoria</h2>
+      </div>
+      <div class="notice-box warn" style="margin-bottom:14px;">
+        Esta versión de <strong>ELAPSZERO Biblioteca</strong> requiere actualizarse para continuar usando el catálogo y tus sincronizaciones de forma segura.
+      </div>
+      <div id="mandatoryUpdateVersion" style="font-weight:700;margin-bottom:8px;"></div>
+      <p id="mandatoryUpdateNotes" style="margin:0 0 16px;color:var(--lib-text-2);font-size:14px;line-height:1.55;"></p>
+      <div id="mandatoryUpdateProgressWrap" class="hidden" style="margin-bottom:14px;">
+        <div class="lprogress-track"><div id="mandatoryUpdateProgressFill" class="lprogress-fill" style="width:0%"></div></div>
+        <div id="mandatoryUpdateProgressText" style="font-size:12.5px;color:var(--lib-text-muted);margin-top:5px;"></div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;">
+        <button type="button" id="btnInstallMandatoryUpdate" class="lbtn primary" style="width:100%;">Actualizar ahora</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: SESIÓN EXPIRADA (MÁS DE 2 DISPOSITIVOS) ==================== -->
+  <div id="sessionExpiredModal" class="lmodal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="sessionExpiredTitle">
+    <div class="lmodal narrow">
+      <div class="lmodal-head">
+        <h2 id="sessionExpiredTitle">Sesión cerrada automáticamente</h2>
+      </div>
+      <div id="sessionExpiredMsg" class="notice-box warn" style="margin-bottom:14px;">
+        Tu sesión expiró y se cerró automáticamente porque tienes más de 2 dispositivos activos al mismo tiempo.
+      </div>
+      <p style="margin:0 0 16px;color:var(--lib-text-2);font-size:14px;line-height:1.55;">
+        Puedes continuar navegando y leyendo demos sin iniciar sesión, o volver a conectar tu cuenta de <strong>itch.io</strong> ahora.
+      </p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;">
+        <button type="button" id="btnSessionContinueGuest" class="lbtn">Seguir sin iniciar sesión</button>
+        <button type="button" id="btnSessionRelogin" class="lbtn primary">Volver a iniciar sesión</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast global -->
+  <div id="libToast" class="lib-toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="js/config.js?v=1.9"></script>
+  <script src="js/ota_loader.js?v=1.9"></script>
+  <script src="js/temas_biblioteca.js?v=1.9"></script>
+  <script src="js/temas_lector.js?v=1.9"></script>
+  <script src="js/mini_unzip.js?v=1.9"></script>
+  <script src="js/cuenta.js?v=1.9"></script>
+  <script src="js/nube_drive.js?v=1.9"></script>
+  <script src="js/descargas.js?v=1.9"></script>
+  <script src="js/lector_motor.js?v=1.9"></script>
+  <script src="js/admin.js?v=1.9"></script>
+  <script src="js/actualizador.js?v=1.9"></script>
+  <script src="js/app.js?v=1.9"></script>
+</body>
+</html>
